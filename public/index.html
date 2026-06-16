@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Calories & Sport</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --subtle: #f9fafb;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #1f2937;
+    --text-soft: #6b7280;
+    --text-faint: #9ca3af;
+    --accent: #16a34a;        /* vert discret : validations */
+    --accent-soft: #ecfdf5;
+    --ink: #111827;           /* actions principales */
+    --danger: #b91c1c;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.06);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 28px 20px 96px;
+  }
+
+  /* ---- En-tête ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: 17px;
+  }
+  .brand .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* ---- Sélecteur d'utilisateur (segmenté) ---- */
+  .segment {
+    display: inline-flex;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segment button {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-weight: 500;
+    transition: background .15s, color .15s, box-shadow .15s;
+    white-space: nowrap;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .segment button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    width: 34px; height: 34px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--text-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, border-color .15s;
+    flex: none;
+  }
+  .icon-btn:hover { background: var(--subtle); border-color: var(--border-strong); }
+
+  /* ---- Onglets ---- */
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 2px;
+    width: 100%;
+    margin-bottom: 26px;
+  }
+  .tabs button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-weight: 500;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .tabs button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* ---- Cartes ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card + .card { margin-top: 16px; }
+
+  /* ---- Navigation date / semaine ---- */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .nav .label {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: center;
+    flex: 1;
+    text-transform: capitalize;
+  }
+  .nav .sub {
+    display: block;
+    font-weight: 400;
+    color: var(--text-faint);
+    font-size: 12.5px;
+    text-transform: none;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 30px 20px 26px;
+  }
+  .hero .value {
+    font-size: 54px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .hero .unit { font-size: 18px; color: var(--text-faint); font-weight: 500; }
+  .hero .meta { color: var(--text-soft); margin-top: 8px; font-size: 13.5px; }
+
+  /* ---- Formulaire repas ---- */
+  .field-label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  input[type="text"], input[type="number"], input[type="date"], textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--text-faint);
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+  }
+  textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
+
+  .meal-form { display: grid; grid-template-columns: 1fr 110px 120px; gap: 12px; align-items: end; }
+  .meal-form .full { grid-column: 1 / -1; }
+  @media (max-width: 560px) {
+    .meal-form { grid-template-columns: 1fr 1fr; }
+    .meal-form .name-field { grid-column: 1 / -1; }
+  }
+
+  .hint { color: var(--text-faint); font-size: 12px; margin-top: 6px; }
+
+  .btn {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 550;
+    transition: opacity .15s, transform .05s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: translateY(1px); }
+  .btn.block { width: 100%; }
+  .btn.ghost {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+    font-weight: 500;
+  }
+  .btn.ghost:hover { background: var(--subtle); }
+  .btn.danger {
+    background: var(--surface);
+    color: var(--danger);
+    border-color: var(--border);
+  }
+  .btn.danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+  /* ---- Listes ---- */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 4px 2px 12px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+  }
+  .row:first-of-type { border-top: none; }
+  .row .main { min-width: 0; }
+  .row .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .desc { color: var(--text-faint); font-size: 12.5px; margin-top: 2px; }
+  .row .kcal { font-variant-numeric: tabular-nums; font-weight: 550; white-space: nowrap; }
+  .row .right { display: flex; align-items: center; gap: 12px; }
+
+  .trash {
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: inline-flex;
+    transition: color .15s, background .15s;
+  }
+  .trash:hover { color: var(--danger); background: #fef2f2; }
+
+  .empty {
+    text-align: center;
+    color: var(--text-faint);
+    padding: 26px 10px;
+    font-size: 13.5px;
+  }
+
+  /* ---- Sport : jours ---- */
+  .day {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .day + .day { margin-top: 12px; }
+  .day.today { border-color: var(--border-strong); box-shadow: var(--shadow); }
+  .day-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .day-name { font-weight: 600; letter-spacing: -0.01em; text-transform: capitalize; }
+  .day-name .badge {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 999px;
+    margin-left: 8px; letter-spacing: 0; text-transform: none;
+  }
+  .day-date { color: var(--text-faint); font-size: 12.5px; }
+  .add-link {
+    border: none; background: transparent; color: var(--text-soft);
+    cursor: pointer; font-weight: 500; padding: 6px 0; font-size: 13px;
+  }
+  .add-link:hover { color: var(--ink); }
+
+  .wk {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    margin-top: 10px;
+    background: var(--subtle);
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .wk:hover { border-color: var(--border-strong); }
+  .wk-title { font-weight: 550; }
+  .wk-perf { color: var(--text-soft); font-size: 13px; margin-top: 4px; white-space: pre-wrap; }
+
+  /* ---- Historique sport ---- */
+  .hist-item { padding: 14px 0; border-top: 1px solid var(--border); }
+  .hist-item:first-child { border-top: none; }
+  .hist-date { font-size: 12px; color: var(--text-faint); text-transform: capitalize; }
+  .hist-title { font-weight: 550; margin-top: 2px; }
+  .hist-perf { color: var(--text-soft); font-size: 13px; margin-top: 4px; white-space: pre-wrap; }
+
+  /* ---- Modale ---- */
+  .backdrop {
+    position: fixed; inset: 0;
+    background: rgba(17, 24, 39, 0.28);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+    backdrop-filter: blur(2px);
+  }
+  .backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    padding: 22px;
+    box-shadow: 0 12px 40px rgba(17, 24, 39, 0.16);
+  }
+  .modal h3 { margin: 0 0 4px; font-size: 17px; letter-spacing: -0.01em; }
+  .modal .modal-sub { color: var(--text-faint); font-size: 13px; margin-bottom: 16px; text-transform: capitalize; }
+  .modal .field + .field { margin-top: 14px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions .grow { flex: 1; }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    display: flex; align-items: center; gap: 8px;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast .check { color: #6ee7a8; }
+
+  /* ---- Écran de connexion ---- */
+  .login {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 80;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+  .login-sub { color: var(--text-soft); font-size: 13.5px; margin-bottom: 20px; }
+  .login input {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+  .login-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 10px; }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- En-tête -->
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Calories & Sport</div>
+      <div class="user-row">
+        <div class="segment" id="userSwitch"></div>
+        <button class="icon-btn" id="renameBtn" title="Renommer le profil" aria-label="Renommer le profil">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button class="icon-btn hidden" id="lockBtn" title="Verrouiller" aria-label="Verrouiller">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="tabs" id="tabs">
+      <button data-view="calories" class="active">Calories</button>
+      <button data-view="sport">Sport</button>
+    </div>
+
+    <!-- VUE CALORIES -->
+    <section id="view-calories">
+      <div class="nav">
+        <button class="icon-btn" id="dayPrev" aria-label="Jour précédent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="label" id="dayLabel">
+          Aujourd'hui
+          <span class="sub" id="daySub"></span>
+        </div>
+        <button class="icon-btn" id="dayNext" aria-label="Jour suivant">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="card hero">
+        <div><span class="value" id="kcalTotal">0</span> <span class="unit">kcal</span></div>
+        <div class="meta" id="kcalMeta">Aucun aliment enregistré</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Ajouter un aliment</div>
+        <div class="meal-form">
+          <div class="name-field">
+            <label class="field-label" for="mealName">Aliment</label>
+            <input type="text" id="mealName" list="foodList" placeholder="ex : Banane" autocomplete="off" />
+            <datalist id="foodList"></datalist>
+          </div>
+          <div>
+            <label class="field-label" for="mealQty">Quantité (g)</label>
+            <input type="number" id="mealQty" placeholder="100" min="0" step="1" inputmode="decimal" />
+          </div>
+          <div>
+            <label class="field-label" for="mealKcal">Calories</label>
+            <input type="number" id="mealKcal" placeholder="kcal" min="0" step="1" inputmode="numeric" />
+          </div>
+          <div class="full">
+            <button class="btn block" id="addMeal">Ajouter</button>
+            <div class="hint" id="mealHint">Astuce : choisis un aliment connu et saisis la quantité, les calories se calculent toutes seules. Sinon, entre directement le total.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Journée</div>
+        <div id="mealList"></div>
+      </div>
+    </section>
+
+    <!-- VUE SPORT -->
+    <section id="view-sport" class="hidden">
+      <div class="nav">
+        <button class="icon-btn" id="weekPrev" aria-label="Semaine précédente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="label" id="weekLabel">Semaine</div>
+        <button class="icon-btn" id="weekNext" aria-label="Semaine suivante">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div style="text-align:center; margin-bottom:18px;">
+        <button class="btn ghost" id="weekToday">Cette semaine</button>
+      </div>
+
+      <div id="weekDays"></div>
+
+      <div class="card" style="margin-top:24px;">
+        <div class="section-title">Historique des séances</div>
+        <div id="histList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modale séance -->
+  <div class="backdrop" id="workoutBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wkModalTitle">
+      <h3 id="wkModalTitle">Nouvelle séance</h3>
+      <div class="modal-sub" id="wkModalDate"></div>
+      <div class="field">
+        <label class="field-label" for="wkTitle">Titre de la séance</label>
+        <input type="text" id="wkTitle" placeholder="ex : Haut du corps, Course à pied…" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="wkPerf">Performances</label>
+        <textarea id="wkPerf" placeholder="Développé couché : 4x10 à 80 kg&#10;Tractions : 3x8&#10;Course : 5 km en 25 min"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger hidden" id="wkDelete">Supprimer</button>
+        <div class="grow"></div>
+        <button class="btn ghost" id="wkCancel">Annuler</button>
+        <button class="btn" id="wkSave">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran de connexion (mot de passe partagé) -->
+  <div class="login" id="login">
+    <div class="login-card">
+      <div class="brand" style="justify-content:center; margin-bottom:6px;"><span class="dot"></span> Calories & Sport</div>
+      <div class="login-sub">Espace privé — saisis le mot de passe pour entrer.</div>
+      <input type="password" id="loginPw" placeholder="Mot de passe" autocomplete="current-password" />
+      <div class="login-err" id="loginErr"></div>
+      <button class="btn block" id="loginBtn">Entrer</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span class="check">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ============================================================== */
+/*  Base d'aliments (kcal pour 100 g) — estimation automatique     */
+/* ============================================================== */
+const FOODS = {
+  "banane": 89, "pomme": 52, "orange": 47, "fraise": 33, "raisin": 69,
+  "poire": 57, "ananas": 50, "mangue": 60, "kiwi": 61, "myrtille": 57,
+  "avocat": 160, "tomate": 18, "concombre": 16, "carotte": 41,
+  "brocoli": 34, "courgette": 17, "épinard": 23, "salade": 15,
+  "pomme de terre": 77, "patate douce": 86, "riz blanc cuit": 130,
+  "riz complet cuit": 112, "pâtes cuites": 158, "quinoa cuit": 120,
+  "pain blanc": 265, "pain complet": 247, "baguette": 270,
+  "flocons d'avoine": 389, "céréales": 379, "muesli": 360,
+  "poulet": 165, "dinde": 135, "boeuf haché 5%": 137, "boeuf haché 15%": 215,
+  "steak": 250, "porc": 242, "jambon blanc": 107, "saumon": 208,
+  "thon": 132, "thon en boîte": 116, "crevette": 99, "cabillaud": 82,
+  "oeuf": 155, "blanc d'oeuf": 52, "tofu": 76, "lentilles cuites": 116,
+  "pois chiches cuits": 164, "haricots rouges cuits": 127,
+  "lait demi-écrémé": 47, "lait entier": 61, "yaourt nature": 61,
+  "yaourt grec": 97, "fromage blanc 0%": 47, "skyr": 63,
+  "fromage": 350, "comté": 410, "mozzarella": 280, "feta": 264,
+  "beurre": 717, "huile d'olive": 884, "amande": 579, "noix": 654,
+  "cacahuète": 567, "beurre de cacahuète": 588,
+  "chocolat noir": 546, "chocolat au lait": 535, "miel": 304,
+  "sucre": 387, "confiture": 278, "nutella": 539,
+  "chips": 536, "frites": 312, "pizza": 266, "burger": 295,
+  "croissant": 406, "pain au chocolat": 414, "cookie": 480,
+  "bière": 43, "vin rouge": 85, "jus d'orange": 45, "coca": 42,
+  "café": 2, "thé": 1
+};
+
+/* ============================================================== */
+/*  Utilitaires                                                    */
+/* ============================================================== */
+const $ = (sel) => document.querySelector(sel);
+const api = async (method, path, body) => {
+  const opts = { method, headers: {} };
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/api/login') { showLogin(); throw new Error('auth'); }
+  if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+  return data;
+};
+
+function todayISO() {
+  const d = new Date();
+  return isoOf(d);
+}
+function isoOf(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function parseISO(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDays(s, n) {
+  const d = parseISO(s);
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+function mondayOf(s) {
+  const d = parseISO(s);
+  const day = (d.getDay() + 6) % 7; // 0 = lundi
+  d.setDate(d.getDate() - day);
+  return isoOf(d);
+}
+const FMT_LONG = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const FMT_DAY  = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+const FMT_SHORT= new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+const FMT_MD   = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+
+let toastTimer = null;
+function toast(msg) {
+  $('#toastMsg').textContent = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 1800);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ============================================================== */
+/*  État global                                                    */
+/* ============================================================== */
+const state = {
+  users: [],
+  userId: Number(localStorage.getItem('calsport.user')) || 1,
+  view: 'calories',
+  date: todayISO(),
+  weekStart: mondayOf(todayISO()),
+  kcalManual: false,
+};
+
+/* ============================================================== */
+/*  Initialisation                                                 */
+/* ============================================================== */
+async function init() {
+  // Événements de l'écran de connexion + verrouillage
+  $('#loginBtn').addEventListener('click', doLogin);
+  $('#loginPw').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+  $('#lockBtn').addEventListener('click', doLogout);
+
+  // Événements de l'application (les éléments existent dès le départ)
+  bindEvents();
+
+  // État d'authentification
+  const cfg = await api('GET', '/api/config');
+  state.authRequired = cfg.authRequired;
+  $('#lockBtn').classList.toggle('hidden', !cfg.authRequired);
+  if (cfg.authRequired && !cfg.authed) { showLogin(); return; }
+  await bootApp();
+}
+
+async function bootApp() {
+  // Liste d'autocomplétion des aliments
+  const dl = $('#foodList');
+  dl.innerHTML = Object.keys(FOODS).sort()
+    .map((n) => `<option value="${escapeHtml(n[0].toUpperCase() + n.slice(1))}">`).join('');
+
+  state.users = await api('GET', '/api/users');
+  if (![1, 2].includes(state.userId)) state.userId = 1;
+  renderUserSwitch();
+  await refresh();
+}
+
+function showLogin() {
+  $('#login').classList.remove('hidden');
+  setTimeout(() => $('#loginPw').focus(), 50);
+}
+
+async function doLogin() {
+  const pw = $('#loginPw').value;
+  $('#loginErr').textContent = '';
+  if (!pw) { $('#loginPw').focus(); return; }
+  try {
+    await api('POST', '/api/login', { password: pw });
+    $('#login').classList.add('hidden');
+    $('#loginPw').value = '';
+    await bootApp();
+  } catch (e) {
+    $('#loginErr').textContent = 'Mot de passe incorrect';
+    $('#loginPw').select();
+  }
+}
+
+async function doLogout() {
+  try { await api('POST', '/api/logout'); } catch (e) {}
+  location.reload();
+}
+
+function renderUserSwitch() {
+  const el = $('#userSwitch');
+  el.innerHTML = state.users.map((u) =>
+    `<button data-uid="${u.id}" class="${u.id === state.userId ? 'active' : ''}">${escapeHtml(u.name)}</button>`
+  ).join('');
+  el.querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => switchUser(Number(b.dataset.uid))));
+}
+
+async function switchUser(id) {
+  state.userId = id;
+  localStorage.setItem('calsport.user', String(id));
+  renderUserSwitch();
+  await refresh();
+}
+
+function bindEvents() {
+  // Onglets
+  $('#tabs').querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => setView(b.dataset.view)));
+
+  // Renommer
+  $('#renameBtn').addEventListener('click', renameUser);
+
+  // Navigation calories
+  $('#dayPrev').addEventListener('click', () => { state.date = addDays(state.date, -1); loadCalories(); });
+  $('#dayNext').addEventListener('click', () => { state.date = addDays(state.date, 1); loadCalories(); });
+
+  // Formulaire repas
+  $('#mealName').addEventListener('input', autoKcal);
+  $('#mealQty').addEventListener('input', autoKcal);
+  $('#mealKcal').addEventListener('input', () => { state.kcalManual = true; });
+  $('#addMeal').addEventListener('click', addMeal);
+  $('#mealName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#mealQty').focus(); });
+  $('#mealKcal').addEventListener('keydown', (e) => { if (e.key === 'Enter') addMeal(); });
+
+  // Navigation semaine
+  $('#weekPrev').addEventListener('click', () => { state.weekStart = addDays(state.weekStart, -7); loadSport(); });
+  $('#weekNext').addEventListener('click', () => { state.weekStart = addDays(state.weekStart, 7); loadSport(); });
+  $('#weekToday').addEventListener('click', () => { state.weekStart = mondayOf(todayISO()); loadSport(); });
+
+  // Modale
+  $('#wkCancel').addEventListener('click', closeModal);
+  $('#workoutBackdrop').addEventListener('click', (e) => { if (e.target.id === 'workoutBackdrop') closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  $('#wkSave').addEventListener('click', saveWorkout);
+  $('#wkDelete').addEventListener('click', deleteWorkout);
+}
+
+function setView(view) {
+  state.view = view;
+  $('#tabs').querySelectorAll('button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.view === view));
+  $('#view-calories').classList.toggle('hidden', view !== 'calories');
+  $('#view-sport').classList.toggle('hidden', view !== 'sport');
+  refresh();
+}
+
+async function refresh() {
+  if (state.view === 'calories') await loadCalories();
+  else await loadSport();
+}
+
+/* ============================================================== */
+/*  Profils                                                        */
+/* ============================================================== */
+async function renameUser() {
+  const current = state.users.find((u) => u.id === state.userId);
+  const name = prompt('Nom du profil :', current ? current.name : '');
+  if (name == null) return;
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  await api('PUT', `/api/users/${state.userId}`, { name: trimmed });
+  state.users = await api('GET', '/api/users');
+  renderUserSwitch();
+  toast('Profil renommé');
+}
+
+/* ============================================================== */
+/*  Calories                                                       */
+/* ============================================================== */
+function autoKcal() {
+  if (state.kcalManual) return;
+  const name = $('#mealName').value.trim().toLowerCase();
+  const qty = parseFloat($('#mealQty').value);
+  const per100 = FOODS[name];
+  if (per100 && qty > 0) {
+    $('#mealKcal').value = Math.round((per100 * qty) / 100);
+  }
+}
+
+async function loadCalories() {
+  // Libellé de date
+  const isToday = state.date === todayISO();
+  $('#dayLabel').childNodes[0].nodeValue =
+    isToday ? "Aujourd'hui " : (FMT_DAY.format(parseISO(state.date)) + ' ');
+  $('#daySub').textContent = FMT_MD.format(parseISO(state.date));
+
+  const data = await api('GET', `/api/meals?userId=${state.userId}&date=${state.date}`);
+  $('#kcalTotal').textContent = data.total.toLocaleString('fr-FR');
+  const n = data.meals.length;
+  $('#kcalMeta').textContent = n === 0
+    ? 'Aucun aliment enregistré'
+    : `${n} aliment${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''}`;
+
+  const list = $('#mealList');
+  if (n === 0) {
+    list.innerHTML = '<div class="empty">Ajoute ton premier aliment ci-dessus.</div>';
+    return;
+  }
+  list.innerHTML = data.meals.map((m) => {
+    const desc = m.quantity ? `${m.quantity} g` : '';
+    return `<div class="row">
+      <div class="main">
+        <div class="name">${escapeHtml(m.name)}</div>
+        ${desc ? `<div class="desc">${desc}</div>` : ''}
+      </div>
+      <div class="right">
+        <span class="kcal">${m.calories.toLocaleString('fr-FR')} kcal</span>
+        <button class="trash" data-id="${m.id}" aria-label="Supprimer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.trash').forEach((b) =>
+    b.addEventListener('click', () => deleteMeal(Number(b.dataset.id))));
+}
+
+async function addMeal() {
+  const name = $('#mealName').value.trim();
+  const qtyRaw = $('#mealQty').value;
+  const kcal = $('#mealKcal').value;
+  if (!name) { toast('Indique un aliment'); $('#mealName').focus(); return; }
+  if (kcal === '' || Number(kcal) < 0 || isNaN(Number(kcal))) {
+    toast('Indique les calories'); $('#mealKcal').focus(); return;
+  }
+  await api('POST', '/api/meals', {
+    userId: state.userId,
+    date: state.date,
+    name,
+    quantity: qtyRaw === '' ? null : Number(qtyRaw),
+    calories: Number(kcal),
+  });
+  $('#mealName').value = '';
+  $('#mealQty').value = '';
+  $('#mealKcal').value = '';
+  state.kcalManual = false;
+  $('#mealName').focus();
+  await loadCalories();
+  toast('Aliment ajouté');
+}
+
+async function deleteMeal(id) {
+  await api('DELETE', `/api/meals/${id}?userId=${state.userId}`);
+  await loadCalories();
+  toast('Aliment supprimé');
+}
+
+/* ============================================================== */
+/*  Sport                                                          */
+/* ============================================================== */
+async function loadSport() {
+  const start = state.weekStart;
+  const end = addDays(start, 6);
+  $('#weekLabel').textContent =
+    `${FMT_SHORT.format(parseISO(start))} – ${FMT_SHORT.format(parseISO(end))}`;
+
+  const data = await api('GET', `/api/workouts?userId=${state.userId}&start=${start}&end=${end}`);
+  const byDate = {};
+  data.workouts.forEach((w) => { (byDate[w.date] ||= []).push(w); });
+
+  const today = todayISO();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(start, i);
+    const items = byDate[d] || [];
+    const isToday = d === today;
+    days.push(`
+      <div class="day ${isToday ? 'today' : ''}">
+        <div class="day-head">
+          <div class="day-name">${FMT_DAY.format(parseISO(d))}${isToday ? '<span class="badge">aujourd\'hui</span>' : ''}</div>
+          <div class="day-date">${FMT_SHORT.format(parseISO(d))}</div>
+        </div>
+        ${items.map((w) => `
+          <div class="wk" data-id="${w.id}" data-date="${w.date}">
+            <div class="wk-title">${escapeHtml(w.title)}</div>
+            ${w.performance ? `<div class="wk-perf">${escapeHtml(w.performance)}</div>` : ''}
+          </div>`).join('')}
+        <button class="add-link" data-date="${d}">+ Ajouter une séance</button>
+      </div>`);
+  }
+  $('#weekDays').innerHTML = days.join('');
+  $('#weekDays').querySelectorAll('.add-link').forEach((b) =>
+    b.addEventListener('click', () => openModal({ date: b.dataset.date })));
+  $('#weekDays').querySelectorAll('.wk').forEach((c) =>
+    c.addEventListener('click', () => {
+      const w = data.workouts.find((x) => x.id === Number(c.dataset.id));
+      openModal(w);
+    }));
+
+  // Historique
+  const hist = await api('GET', `/api/workouts?userId=${state.userId}&history=1`);
+  const hl = $('#histList');
+  if (hist.workouts.length === 0) {
+    hl.innerHTML = '<div class="empty">Aucune séance enregistrée pour l\'instant.</div>';
+  } else {
+    hl.innerHTML = hist.workouts.map((w) => `
+      <div class="hist-item">
+        <div class="hist-date">${FMT_LONG.format(parseISO(w.date))}</div>
+        <div class="hist-title">${escapeHtml(w.title)}</div>
+        ${w.performance ? `<div class="hist-perf">${escapeHtml(w.performance)}</div>` : ''}
+      </div>`).join('');
+  }
+}
+
+let editing = null; // séance en cours d'édition (ou {date} pour une nouvelle)
+
+function openModal(workout) {
+  editing = workout;
+  const isNew = !workout.id;
+  $('#wkModalTitle').textContent = isNew ? 'Nouvelle séance' : 'Modifier la séance';
+  $('#wkModalDate').textContent = FMT_LONG.format(parseISO(workout.date));
+  $('#wkTitle').value = workout.title || '';
+  $('#wkPerf').value = workout.performance || '';
+  $('#wkDelete').classList.toggle('hidden', isNew);
+  $('#workoutBackdrop').classList.add('open');
+  setTimeout(() => $('#wkTitle').focus(), 50);
+}
+
+function closeModal() {
+  $('#workoutBackdrop').classList.remove('open');
+  editing = null;
+}
+
+async function saveWorkout() {
+  if (!editing) return;
+  const title = $('#wkTitle').value.trim();
+  const performance = $('#wkPerf').value.trim();
+  if (!title) { toast('Indique un titre'); $('#wkTitle').focus(); return; }
+
+  if (editing.id) {
+    await api('PUT', `/api/workouts/${editing.id}`, { userId: state.userId, title, performance });
+    toast('Séance mise à jour');
+  } else {
+    await api('POST', '/api/workouts', { userId: state.userId, date: editing.date, title, performance });
+    toast('Séance ajoutée');
+  }
+  closeModal();
+  await loadSport();
+}
+
+async function deleteWorkout() {
+  if (!editing || !editing.id) return;
+  await api('DELETE', `/api/workouts/${editing.id}?userId=${state.userId}`);
+  closeModal();
+  await loadSport();
+  toast('Séance supprimée');
+}
+
+/* Lancement */
+init().catch((e) => {
+  if (e.message === 'auth') return;
+  console.error(e);
+  document.querySelector('.app').insertAdjacentHTML('afterbegin',
+    `<div class="card" style="border-color:#fecaca;color:#b91c1c;">Erreur de chargement : ${escapeHtml(e.message)}</div>`);
+});
+</script>
+</body>
+</html>

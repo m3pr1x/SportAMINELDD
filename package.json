@@ -1,0 +1,16 @@
+{
+  "name": "calsport",
+  "version": "2.0.0",
+  "description": "Suivi de calories et de sport pour deux utilisateurs (PostgreSQL)",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

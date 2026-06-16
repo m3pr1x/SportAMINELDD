@@ -1,0 +1,17 @@
+# Configuration de déploiement Render (« Blueprint »).
+# Render lit ce fichier automatiquement. Les deux secrets (DATABASE_URL et
+# APP_PASSWORD) ne sont PAS dans le code : tu les saisis dans le tableau de bord
+# Render au moment du déploiement (sync: false).
+services:
+  - type: web
+    name: calories-sport
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
